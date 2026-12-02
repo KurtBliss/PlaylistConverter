@@ -27,6 +27,7 @@ export function TrackForm() {
                 return TrackResult(r)
         })}
         <div><a href="/api/auth/google/login">Connect YouTube</a></div>
+        <div><a href="/api/auth/spotify/login">Connect Spotify</a></div>
     </form>
 }
 

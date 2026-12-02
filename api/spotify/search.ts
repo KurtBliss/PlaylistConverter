@@ -45,6 +45,7 @@ export default { async fetch(request: Request) {
 
     const data = await response.json() as SearchResponse;
     const trackData = data.tracks.items[0];
+    console.log("spotify data", data)
     const url = `https://open.spotify.com/track/${trackData.id}`
 
     return Response.json({ok: true, 

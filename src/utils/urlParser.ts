@@ -9,10 +9,18 @@ export function parseTrackUrl(url: string): ParsedTrack | null {
     if (url.includes("youtube.com")) {
         const urlParams = new URLSearchParams(new URL(url).search);
         const videoId = urlParams.get('v')
+        const playlistId = urlParams.get('list')
         if (typeof videoId == "string") {
             return {
                 id: videoId,
                 type: "track",
+                platform: "youtube",
+                raw: url
+            }
+        } else if (typeof playlistId == "string") {
+            return {
+                id: playlistId,
+                type: "playlist",
                 platform: "youtube",
                 raw: url
             }

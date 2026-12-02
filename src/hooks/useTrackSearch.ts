@@ -26,6 +26,10 @@ export function useTrackSearch() {
             } else if (parsed.platform == "spotify" && parsed.type == "track") {
                 // get track details from spotify
                 await convertSpotifyTrack(parsed);
+            } else if (parsed.platform == "youtube" && parsed.type == "playlist") {
+                // TODO: check if the playlist is public or private?
+                // TODO: check for user authentication?
+                await convertYoutubePlaylist(parsed);
             } else if (parsed.platform == "spotify" && parsed.type == "playlist") {
                 // TODO: check if the playlist is public or private?
                 // TODO: check for user authentication?
@@ -121,6 +125,150 @@ export function useTrackSearch() {
                 error: youtubeData.error ?? null
             }
         }, ...prev]);
+    }
+
+    async function convertYoutubePlaylist(parsed: ParsedTrack) {
+        const pendingId = crypto.randomUUID()
+
+        const youtubeRes = await fetch(`/api/youtube/playlist?id=${parsed.id}`)
+        if (!youtubeRes.ok) throw new Error("Failed to retrieve Youtube playlist");
+        const youtubeData = await youtubeRes.json() as {
+            ok: boolean,
+            tracks: {
+                videoId: string,
+                url: string,
+                track: string,
+                album: string,
+                artist: string
+            }[]
+        };
+
+        console.log("youtube playlist data", youtubeData);
+
+        setResult(prev => [{
+            type: "playlist",
+            id: pendingId,
+            input: {
+                platform: parsed.platform,
+                title: "Playlist",
+                url: parsed.raw,
+                playlistId: parsed.id,
+                success: true
+            },
+            tracks: youtubeData.tracks.map((t): { input: TrackInfo; output?: TrackInfo } => {
+                return {
+                    input: {
+                        platform: parsed.platform,
+                        videoId: t.videoId,
+                        artist: t.artist,
+                        album: t.album,
+                        track: t.track,
+                        url: t.url,
+                        success: true
+                    }
+                }
+            })
+        }, ...prev]);
+        
+        // Search spotify with youtube playlist tracks
+        const spotifyResults = []
+        for(const track of youtubeData.tracks) {
+            const params = new URLSearchParams({
+                artist: track.artist ?? "",
+                album: track.album ?? "",
+                track: track.track ?? ""
+            })
+
+            const spotifyRes = await fetch(`/api/spotify/search?${params}`)
+            if (!spotifyRes.ok) throw new Error("Failed to retrieve Spotify track")
+            const spotifyData = await spotifyRes.json() as {
+                ok: boolean,
+                url: string,
+                id: string,
+                track: string,
+                artist: string,
+                album: string
+            }
+            spotifyResults.push(spotifyData)
+
+            setResult(prev => prev.map(r => {
+                if (r.type !== "playlist" || r.id !== pendingId ) return r
+                return {
+                    ...r,
+                    tracks: r.tracks?.map(t => {
+                        if (t.input.videoId == track.videoId) {
+                            return {
+                                input: t.input,
+                                output: {
+                                    platform: "spotify",
+                                    artist: spotifyData.artist,
+                                    album: spotifyData.album,
+                                    track: spotifyData.track,
+                                    url: spotifyData.url,
+                                    trackId: spotifyData.id,
+                                    success: spotifyData.ok
+                                }
+                            }
+                        }
+                        return t
+                    })
+                }
+            }))
+
+            // create playlist
+            const createRes = await fetch("/api/spotify/create-playlist", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: "Converted YouTube Playlist"
+                }),
+            });
+            if (!createRes.ok) throw new Error("Failed to create Spotify playlist");
+            const createData: {
+                ok: boolean,
+                playlistId: string,
+                url: string,
+                title: string
+            } = await createRes.json();
+            console.log('createData:', createData);
+
+            setResult(prev => prev.map(r => {
+                if (r.id !== pendingId)
+                    return r
+                return {
+                    ...r,
+                    output: {
+                        platform: "spotify",
+                        title: createData.title,
+                        url: createData.url,
+                        success: true
+                    }
+                } 
+            }))
+
+
+            // add tracks to the Spotify playlist
+            // const failedTracks = [];
+
+            const addRes = await fetch("/api/spotify/add-playlist-items", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    playlistId: createData.playlistId,
+                    trackIds: spotifyResults.map(track => {return track.id})
+                }),
+            });
+            if (!addRes.ok) {
+                console.error("Failed to add all tracks to YouTube playlist", addRes);
+                console.error("addRes.json()", await addRes.json())
+            }
+
+
+            // console.log('All tracks added to the YouTube playlist');
+            // console.log('Failed tracks:', failedTracks);
+
+        }
+
     }
 
     async function convertSpotifyPlaylist(parsed: ParsedTrack) {
