@@ -214,8 +214,9 @@ export function useTrackSearch() {
                     })
                 }
             }))
+        }
 
-            // create playlist
+        // create playlist
             const createRes = await fetch("/api/spotify/create-playlist", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -267,7 +268,6 @@ export function useTrackSearch() {
             // console.log('All tracks added to the YouTube playlist');
             // console.log('Failed tracks:', failedTracks);
 
-        }
 
     }
 
