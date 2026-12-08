@@ -180,7 +180,11 @@ export function useTrackSearch() {
             })
 
             const spotifyRes = await fetch(`/api/spotify/search?${params}`)
-            if (!spotifyRes.ok) throw new Error("Failed to retrieve Spotify track")
+            if (!spotifyRes.ok) {
+                // throw new Error("Failed to retrieve Spotify track")
+                console.error("Failed to retrieve Spotify track", params)
+                continue
+            }
             const spotifyData = await spotifyRes.json() as {
                 ok: boolean,
                 url: string,
@@ -217,56 +221,56 @@ export function useTrackSearch() {
         }
 
         // create playlist
-            const createRes = await fetch("/api/spotify/create-playlist", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title: "Converted YouTube Playlist"
-                }),
-            });
-            if (!createRes.ok) throw new Error("Failed to create Spotify playlist");
-            const createData: {
-                ok: boolean,
-                playlistId: string,
-                url: string,
-                title: string
-            } = await createRes.json();
-            console.log('createData:', createData);
+        const createRes = await fetch("/api/spotify/create-playlist", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: "Converted YouTube Playlist"
+            }),
+        });
+        if (!createRes.ok) throw new Error("Failed to create Spotify playlist");
+        const createData: {
+            ok: boolean,
+            playlistId: string,
+            url: string,
+            title: string
+        } = await createRes.json();
+        console.log('createData:', createData);
 
-            setResult(prev => prev.map(r => {
-                if (r.id !== pendingId)
-                    return r
-                return {
-                    ...r,
-                    output: {
-                        platform: "spotify",
-                        title: createData.title,
-                        url: createData.url,
-                        success: true
-                    }
-                } 
-            }))
-
-
-            // add tracks to the Spotify playlist
-            // const failedTracks = [];
-
-            const addRes = await fetch("/api/spotify/add-playlist-items", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    playlistId: createData.playlistId,
-                    trackIds: spotifyResults.map(track => {return track.id})
-                }),
-            });
-            if (!addRes.ok) {
-                console.error("Failed to add all tracks to YouTube playlist", addRes);
-                console.error("addRes.json()", await addRes.json())
-            }
+        setResult(prev => prev.map(r => {
+            if (r.id !== pendingId)
+                return r
+            return {
+                ...r,
+                output: {
+                    platform: "spotify",
+                    title: createData.title,
+                    url: createData.url,
+                    success: true
+                }
+            } 
+        }))
 
 
-            // console.log('All tracks added to the YouTube playlist');
-            // console.log('Failed tracks:', failedTracks);
+        // add tracks to the Spotify playlist
+        // const failedTracks = [];
+
+        const addRes = await fetch("/api/spotify/add-playlist-items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                playlistId: createData.playlistId,
+                trackIds: spotifyResults.map(track => {return track.id})
+            }),
+        });
+        if (!addRes.ok) {
+            console.error("Failed to add all tracks to YouTube playlist", addRes);
+            console.error("addRes.json()", await addRes.json())
+        }
+
+
+        // console.log('All tracks added to the YouTube playlist');
+        // console.log('Failed tracks:', failedTracks);
 
 
     }
@@ -322,7 +326,7 @@ export function useTrackSearch() {
             });
 
             const youtubeRes = await fetch(`/api/youtube/search?${params}`);
-            if (!youtubeRes.ok) throw new Error("Failed to retrieve YouTube track");
+            //if (!youtubeRes.ok) throw new Error("Failed to retrieve YouTube track");
             const youtubeData : {
                 ok: boolean,
                 url: string,
