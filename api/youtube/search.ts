@@ -1,4 +1,4 @@
-import { findTrackDetails } from "../_lib/google.ts";
+import { findTrackDetails } from "../_lib/google.js";
 
 interface SearchResponse {
     items: {

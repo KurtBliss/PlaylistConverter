@@ -1,4 +1,4 @@
-import { getSpotifyToken } from "../_lib/spotify.ts";
+import { getSpotifyToken } from "../_lib/spotify.js";
 
 interface TrackResponse {
     album: {
