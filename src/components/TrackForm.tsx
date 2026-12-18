@@ -1,10 +1,22 @@
-import { type SubmitEvent } from "react"
+import { type SubmitEvent, useEffect, useState } from "react"
 import { useTrackSearch } from "../hooks/useTrackSearch"
 import type { ConversionResult, TrackInfo, PlaylistInfo } from "../../shared/conversion"
 
 
 export function TrackForm() {
     const { url, setUrl, result, loading, error, search } = useTrackSearch()
+    const { url: sharedUrl, auto } = useUrlParams()
+    let checkedForShared = false
+    useEffect(() => {
+        if (checkedForShared) return
+        checkedForShared = true
+        if (sharedUrl) {
+            setUrl(sharedUrl)
+            if (auto) {
+                search(sharedUrl)
+            }
+        }
+    }, [sharedUrl, auto])
 
     function handleSubmit(e: SubmitEvent) {
         e.preventDefault()
@@ -89,4 +101,24 @@ function TrackResult(r: ConversionResult) {
 
 function TrackInfo(track: TrackInfo) {
     return <a href={track.url}>{track.platform} : {track.artist ?? "Unkown Artist"} - {track.track ?? "Unkown Track"}</a>
+}
+
+function useUrlParams() {
+  const [params, setParams] = useState<{ url: string | null; auto: boolean }>({
+    url: null,
+    auto: false,
+  })
+
+  useEffect(() => {
+    const search = new URLSearchParams(window.location.search)
+    const url = search.get("url")
+    const auto = search.get("auto")
+
+    setParams({
+      url,
+      auto: auto === "1" || auto === "true",
+    })
+  }, [])
+
+  return params
 }
