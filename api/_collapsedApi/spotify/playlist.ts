@@ -1,4 +1,4 @@
-import { getSpotifyToken } from "../_lib/spotify.js";
+import { getSpotifyToken } from "../../_lib/spotify.ts";
 
 interface SpotifyPlaylist {
     id: string;

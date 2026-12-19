@@ -44,7 +44,7 @@ export function useTrackSearch() {
     }
     
     async function convertYoutubeTrack(parsed: ParsedTrack) {
-        const youtubeRes = await fetch(`/api/youtube/track?videoId=${parsed.id}`);
+        const youtubeRes = await fetch(`/api/youtube?action=track&videoId=${parsed.id}`);
         if (!youtubeRes.ok) throw new Error("Failed to retrieve YouTube track when getting spotify url");
         const youtubeData = await youtubeRes.json();
 
@@ -55,7 +55,7 @@ export function useTrackSearch() {
             track: youtubeData.foundTrack ?? ""
         });
 
-        const spotifyRes = await fetch(`/api/spotify/search?${params}`);
+        const spotifyRes = await fetch(`/api/spotify?action=search&${params}`);
         if (!spotifyRes.ok) throw new Error("Failed to retrieve Spotify track when getting spotify url");
         const spotifyData = await spotifyRes.json();
 
@@ -85,7 +85,7 @@ export function useTrackSearch() {
     }
 
     async function convertSpotifyTrack(parsed: ParsedTrack) {
-        const spotifyRes = await fetch(`/api/spotify/track?id=${parsed.id}`);
+        const spotifyRes = await fetch(`/api/spotify?action=track&id=${parsed.id}`);
         if (!spotifyRes.ok) throw new Error("Failed to retrieve Spotify track when getting youtube url");
         const spotifyData = await spotifyRes.json();
 
@@ -96,7 +96,7 @@ export function useTrackSearch() {
             track: spotifyData.track ?? ""
         });
 
-        const youtubeRes = await fetch(`/api/youtube/search?${params}`);
+        const youtubeRes = await fetch(`/api/youtube?action=search&${params}`);
         if (!youtubeRes.ok) throw new Error("Failed to retrieve YouTube track when getting youtube url");
         const youtubeData = await youtubeRes.json();
         if (!youtubeData.ok) throw new Error(youtubeData.error);
@@ -130,7 +130,7 @@ export function useTrackSearch() {
     async function convertYoutubePlaylist(parsed: ParsedTrack) {
         const pendingId = crypto.randomUUID()
 
-        const youtubeRes = await fetch(`/api/youtube/playlist?id=${parsed.id}`)
+        const youtubeRes = await fetch(`/api/youtube?action=playlist&id=${parsed.id}`)
         if (!youtubeRes.ok) throw new Error("Failed to retrieve Youtube playlist");
         const youtubeData = await youtubeRes.json() as {
             ok: boolean,
@@ -179,7 +179,7 @@ export function useTrackSearch() {
                 track: track.track ?? ""
             })
 
-            const spotifyRes = await fetch(`/api/spotify/search?${params}`)
+            const spotifyRes = await fetch(`/api/spotify?action=search&${params}`)
             if (!spotifyRes.ok) {
                 // throw new Error("Failed to retrieve Spotify track")
                 console.error("Failed to retrieve Spotify track", params)
@@ -221,7 +221,7 @@ export function useTrackSearch() {
         }
 
         // create playlist
-        const createRes = await fetch("/api/spotify/create-playlist", {
+        const createRes = await fetch("/api/spotify?action=create-playlist", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -255,7 +255,7 @@ export function useTrackSearch() {
         // add tracks to the Spotify playlist
         // const failedTracks = [];
 
-        const addRes = await fetch("/api/spotify/add-playlist-items", {
+        const addRes = await fetch("/api/spotify?action=add-playlist-items", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -279,7 +279,7 @@ export function useTrackSearch() {
 
         const pendingId = crypto.randomUUID()
 
-        const spotifyRes = await fetch(`/api/spotify/playlist?id=${parsed.id}`);
+        const spotifyRes = await fetch(`/api/spotify?action=playlist&id=${parsed.id}`);
         if (!spotifyRes.ok) throw new Error("Failed to retrieve Spotify playlist");
         const spotifyData = await spotifyRes.json();
         const spotifyDataTracks : {
@@ -325,7 +325,7 @@ export function useTrackSearch() {
                 track: track.track ?? ""
             });
 
-            const youtubeRes = await fetch(`/api/youtube/search?${params}`);
+            const youtubeRes = await fetch(`/api/youtube?action=search&${params}`);
             //if (!youtubeRes.ok) throw new Error("Failed to retrieve YouTube track");
             const youtubeData : {
                 ok: boolean,
@@ -364,7 +364,7 @@ export function useTrackSearch() {
         console.log('youtubeResults:', youtubeResults);
 
         // create YouTube playlist
-        const createRes = await fetch("/api/youtube/create-playlist", {
+        const createRes = await fetch("/api/youtube?action=create-playlist", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -406,7 +406,7 @@ export function useTrackSearch() {
 
             console.log('adding res:', res);
 
-            const addRes = await fetch("/api/youtube/add-playlist-item", {
+            const addRes = await fetch("/api/youtube?action=add-playlist-item", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(res),
