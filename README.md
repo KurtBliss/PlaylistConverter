@@ -1,59 +1,23 @@
 # Playlist Converter
 
-Convert tracks and playlists between **YouTube Music** and **Spotify**.
-
-Paste a song or playlist URL from either platform and get matching links on the other.
+Convert songs and playlists between **YouTube Music** and **Spotify**.
 
 **Live app:** [playlist-converter-chi.vercel.app](https://playlist-converter-chi.vercel.app/)
 
-## Features
+Paste a song or playlist URL from either service to get the matching link on the other.
 
-- Convert individual tracks between YouTube Music and Spotify
-- Convert public playlists (in progress)
-- YouTube OAuth with httpOnly cookies for playlist creation
-- Serverless API routes (Vercel) so API keys stay off the client
+A shared link can include the source URL: `?url=` fills in the box, and `&auto=1` converts it automatically.
 
-## Tech Stack
+Playlist conversion currently loads one page of tracks, up to 50 from YouTube or 100 from Spotify.
 
-- **Frontend:** React 19 + TypeScript + Vite
-- **Backend:** Vercel Serverless Functions (`/api`)
-- **APIs:** YouTube Data API v3, Spotify Web API
-
-## Project Structure
-
-```
-api/
-  _lib/          # Shared Spotify & Google helpers
-  auth/google/   # YouTube OAuth login + callback
-  spotify/       # track, search, playlist, create-playlist
-  youtube/       # track, search, playlist, create-playlist
-
-src/
-  components/    # TrackForm, Results
-  hooks/         # useTrackSearch
-  services/      # Client-side API wrappers
-  types/         # Shared TypeScript types
-  utils/         # URL parsing
-```
-
-## Getting Started
-
-### Prerequisites
+## Run locally
 
 - Node.js 18+
-- [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`)
-- A [Spotify Developer](https://developer.spotify.com/) app
-- A [Google Cloud](https://console.cloud.google.com/) project with the YouTube Data API enabled
+- [Vercel CLI](https://vercel.com/docs/cli)
+- A Spotify developer app
+- A Google Cloud project with the YouTube Data API enabled
 
-### Environment Variables
-
-Pull them from Vercel (recommended):
-
-```bash
-vercel env pull .env.local
-```
-
-Or create `.env.local` manually:
+Create `.env.local`, or pull it with `vercel env pull .env.local`:
 
 ```env
 VERCEL_SPOTIFY_CLIENT=
@@ -63,30 +27,12 @@ VERCEL_GOOGLE_SECRET=
 VERCEL_YOUTUBE_API_KEY=
 ```
 
-> Client secrets and API keys are only used in serverless functions.
-
-### Run Locally
-
 ```bash
 vercel dev
 ```
 
-Open the URL shown in the terminal (usually [http://localhost:3000](http://localhost:3000)).
+## Stack
 
-## Deployment
+React, TypeScript, and Vite, with Vercel serverless functions. API keys stay on the server. YouTube and Spotify login use httpOnly cookies.
 
-Deployed on [Vercel](https://vercel.com/kurtlyn/playlist-converter).
-
-Push to `main` to trigger a production deploy.
-
-## Status
-
-- [x] Single track conversion (YouTube ↔ Spotify)
-- [x] YouTube OAuth (httpOnly cookie)
-- [ ] Full playlist conversion
-- [ ] Shareable playlist links
-- [ ] Better matching / confidence scores
-
-## License
-
-Private project.
+Pushing to `main` deploys the live app.
