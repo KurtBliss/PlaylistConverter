@@ -65,42 +65,50 @@ function PlaylistResult(r: ConversionResult) {
     if (r.output) {
         return <div>
             <h1>Playlist</h1>
-            <p>input: {PlaylistInfo(r.input)} </p>
-            <p>output: {PlaylistInfo(r.output)} </p>
+            <div>input: {PlaylistInfo(r.input)} </div>
+            <div>output: {PlaylistInfo(r.output)} </div>
             {TracksRender}
         </div>
     } else {
         return <div>
             <h1>Playlist</h1>
-            <p>input: {PlaylistInfo(r.input)}</p>
-            <p>output: N/A</p>
+            <div>input: {PlaylistInfo(r.input)}</div>
+            <div>output: N/A</div>
             {TracksRender}
         </div>
     }
 }
 
 function PlaylistInfo(playlist: PlaylistInfo) {
-    return <a href={playlist.url}> {playlist.platform} : {playlist.title ?? "Unkown Playlist"} </a>
+    return <div>
+        <a href={playlist.url}> {playlist.platform} : {playlist.title ?? "Unkown Playlist"} </a>
+        <ShareButton title="share" text={playlist.title as string} url={playlist.url as string}></ShareButton>
+    </div>
 }
 
 function TrackResult(r: ConversionResult) {
     if (r.output) {
         return <div>
             <h1>Track</h1>
-            <p>input: {TrackInfo(r.input)}</p>
-            <p>output: {TrackInfo(r.output)}</p>
+            <div>input: {TrackInfo(r.input)}</div>
+            <div>output: {TrackInfo(r.output)}</div>
         </div>
     } else {
         return <div>
             <h1>Track</h1>
-            <p>input: {TrackInfo(r.input)}</p>
-            <p>output: N/A</p>
+            <div>input: {TrackInfo(r.input)}</div>
+            <div>output: N/A</div>
         </div>
     }
 }
 
 function TrackInfo(track: TrackInfo) {
-    return <a href={track.url}>{track.platform} : {track.artist ?? "Unkown Artist"} - {track.track ?? "Unkown Track"}</a>
+    return <div>
+        <a href={track.url}>{track.platform} : {track.artist ?? "Unkown Artist"} - {track.track ?? "Unkown Track"}</a>
+        <ShareButton title="share" text={track.track as string} url={track.url as string}></ShareButton>
+    </div>
+    
+    
 }
 
 function useUrlParams() {
@@ -121,4 +129,28 @@ function useUrlParams() {
   }, [])
 
   return params
+}
+
+
+
+type ShareData = {
+  title: string;
+  text: string;
+  url: string;
+};
+
+export async function share(data: ShareData) {
+  if (!navigator.share) {
+    throw new Error("Web Share API not supported");
+  }
+  await navigator.share(data);
+}
+
+// Usage in a component
+function ShareButton({ title, text, url }: ShareData) {
+  return (
+    <button onClick={() => share({ title, text, url })} type="button">
+      Share
+    </button>
+  );
 }

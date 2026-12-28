@@ -45,7 +45,7 @@ export default {
         console.log('playlistData:', playlistData.tracks.items);
         const tracks = playlistData.tracks.items
 
-        return Response.json({ok: true, tracks: tracks.map(({ track }) => ({
+        return Response.json({ok: true, title: playlistData.name, tracks: tracks.map(({ track }) => ({
             id: track.id,
             url: `https://open.spotify.com/track/${track.id}`,
             track: track.name,

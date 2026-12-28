@@ -14,8 +14,8 @@ export default {
             return new Response("Method not allowed", { status: 405 });
         }
 
-        const body = await request.json() as { title: string; };
-        const { title } = body;
+        const body = await request.json() as { title: string, description: string; };
+        const { title, description } = body;
 
         const cookie = request.headers.get("cookie") || "";
         const match = cookie.match(/spotify_access_token=([^;]+)/);
@@ -26,6 +26,7 @@ export default {
         }
 
         console.log("title", title)
+        console.log("description", description)
 
         // Create a Spotify playlist using the access token
         const createPlaylistRes = await fetch("https://api.spotify.com/v1/me/playlists", {
@@ -36,7 +37,7 @@ export default {
             },
             body: JSON.stringify({
                 name: title,
-                description: "",
+                description: description,
                 public: true
                 
             })

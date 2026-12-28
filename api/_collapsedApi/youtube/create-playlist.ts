@@ -11,8 +11,8 @@ export default {
             return new Response("Method not allowed", { status: 405 });
         }
 
-        const body = await request.json() as { title: string; };
-        const { title } = body;
+        const body = await request.json() as { title: string, description: string; };
+        const { title, description } = body;
 
         const cookie = request.headers.get("cookie") || "";
         const match = cookie.match(/google_access_token=([^;]+)/);
@@ -23,6 +23,7 @@ export default {
         }
 
         console.log("title", title)
+        console.log("description", description)
 
         // Create a YouTube playlist using the access token
         const createPlaylistRes = await fetch("https://www.googleapis.com/youtube/v3/playlists?part=snippet,status", {
@@ -34,7 +35,7 @@ export default {
             body: JSON.stringify({
                 snippet: {
                     title: title,
-                    description: "Converted Spotify Playlist",
+                    description: description,
                     // status: "public"
                 },
                 status: {

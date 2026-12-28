@@ -134,6 +134,7 @@ export function useTrackSearch() {
         if (!youtubeRes.ok) throw new Error("Failed to retrieve Youtube playlist");
         const youtubeData = await youtubeRes.json() as {
             ok: boolean,
+            title: string,
             tracks: {
                 videoId: string,
                 url: string,
@@ -150,7 +151,7 @@ export function useTrackSearch() {
             id: pendingId,
             input: {
                 platform: parsed.platform,
-                title: "Playlist",
+                title: youtubeData.title,
                 url: parsed.raw,
                 playlistId: parsed.id,
                 success: true
@@ -225,7 +226,8 @@ export function useTrackSearch() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                title: "Converted YouTube Playlist"
+                title: `${youtubeData.title} (YouTube)`,
+                description: `Converted from YouTube: https://music.youtube.com/playlist?list=${parsed.id}`
             }),
         });
         if (!createRes.ok) throw new Error("Failed to create Spotify playlist");
@@ -368,7 +370,8 @@ export function useTrackSearch() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                title: "Converted Spotify Playlist"
+                title: `${spotifyData.title} (Spotify)`,
+                description: `Converted from Spotify: https://open.spotify.com/playlist/${parsed.id}`
             }),
         });
         if (!createRes.ok) throw new Error("Failed to create YouTube playlist");

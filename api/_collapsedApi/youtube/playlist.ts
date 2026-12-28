@@ -16,8 +16,18 @@ interface YoutubePlaylist {
     }[]
 }
 
+interface YoutubePlaylistDetails {
+    items: {
+        snippet: {
+            title: string
+        }
+    }[]
+}
+
 export default {
     async fetch(request: Request) {
+
+        // get playlist tracks
         const { searchParams } = new URL(request.url);
         const id = searchParams.get("id");
         if (!id) {
@@ -52,7 +62,20 @@ export default {
                 videoId: item.snippet.resourceId.videoId
             })
         }
+
+        // get playlist name
+        const detailsParams = new URLSearchParams({
+            part: "snippet",
+            id: id,
+            maxResults: "1",
+            key: process.env.VERCEL_YOUTUBE_API_KEY as string,
+        })
+
+        const detailsRes = await fetch(`https://www.googleapis.com/youtube/v3/playlists?${detailsParams}`)
+        const detailsData = await detailsRes.json() as YoutubePlaylistDetails
+
+        console.log("detailsData", detailsData)
         
-        return Response.json({ok: true, tracks});
+        return Response.json({ok: true, title: detailsData.items[0].snippet.title, tracks});
     }
 }
